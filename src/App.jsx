@@ -2,8 +2,10 @@ import React, { useState, useRef, useEffect } from "react";
 import Spline from "@splinetool/react-spline";
 import Swal from "sweetalert2";
 import { BsVolumeUpFill, BsVolumeMuteFill } from "react-icons/bs";
+import confetti from 'canvas-confetti';
 
 import MouseStealing from './MouseStealer.jsx';
+import FloatingHeartBackground from './FloatingHeartBackground.jsx';
 import lovesvg from "./assets/All You Need Is Love SVG Cut File.svg";
 import Lovegif from "./assets/GifData/main_temp.gif";
 import heartGif from "./assets/GifData/happy.gif";
@@ -147,7 +149,7 @@ export default function Page() {
     if (yesPressed && noCount>3) {
       const intervalId = setInterval(() => {
         setCurrentGifIndex((prevIndex) => (prevIndex + 1) % YesGifs.length);
-      }, 5000); // Change gif every 5 seconds
+      }, 3000); // Faster gif change (3s)
 
       // Clear the interval
       return () => clearInterval(intervalId);
@@ -178,6 +180,27 @@ export default function Page() {
     }
   };
   
+  const fireConfetti = () => {
+    const duration = 5000;
+    const animationEnd = Date.now() + duration;
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 };
+
+    const random = (min, max) => Math.random() * (max - min) + min;
+
+    const interval = setInterval(function() {
+      const timeLeft = animationEnd - Date.now();
+
+      if (timeLeft <= 0) {
+        return clearInterval(interval);
+      }
+
+      const particleCount = 50 * (timeLeft / duration);
+      // since particles fall down, start a bit higher than random
+      confetti(Object.assign({}, defaults, { particleCount, origin: { x: random(0.1, 0.3), y: Math.random() - 0.2 } }));
+      confetti(Object.assign({}, defaults, { particleCount, origin: { x: random(0.7, 0.9), y: Math.random() - 0.2 } }));
+    }, 250);
+  };
+
   const handleYesClick = () => {
     if(!popupShown){ // Only for Swal Fire Popup
       setYesPressed(true);
@@ -185,6 +208,7 @@ export default function Page() {
     if(noCount>3){
       setYesPressed(true);
       playMusic(YesMusic[0], YesMusic); // Play the first "Yes" music by default
+      setTimeout(fireConfetti, 500); // Trigger confetti
     }
   };
   
@@ -247,7 +271,7 @@ export default function Page() {
   useEffect(() => {
     if (yesPressed && noCount < 4 && !popupShown) {
       Swal.fire({
-        title: "I love you sooo Much!!!❤️, You’ve stolen my heart completely!!! 🥰💖 But itni pyaari ladki aur itni jaldi haan? Thoda aur nakhre karke mujhe tarpaao na! 🥰✨",
+        title: "I love you sooo Much!!!❤️, You’ve stolen my heart completely!!! 🥰💖 But wait... why settle so easily? I want to see you fight for it just a little! 😉💕 (Click No a few times!)",
         showClass: {
           popup: `
             animate__animated
@@ -274,10 +298,10 @@ export default function Page() {
   useEffect(() => {
     if (yesPressed && noCount > 3 && !yespopupShown) {
       Swal.fire({
-        title: "I love you so much!! ❤️ You are my everything, my joy, my forever. Every moment with you is a memory I’ll cherish forever, and my heart beats only for you.</br> Will you be the love of my life forever?",
+        title: "I love you so much!! ❤️ You are my everything, my joy, my forever. Every moment with you is a memory I’ll cherish forever. Will you be the love of my life forever?",
         width: 800,
         padding: "2em",
-        color: "#716add",
+        color: "#d63384",
         background: `#fff url(${swalbg})`,
         backdrop: `
           rgba(0,0,123,0.7)
@@ -285,6 +309,9 @@ export default function Page() {
           right
           no-repeat
         `,
+      }).then((result) => {
+          // Fire confetti when they close the modal or it appears
+          fireConfetti();
       });
       setYesPopupShown(true);
       setYesPressed(true);
@@ -294,7 +321,7 @@ export default function Page() {
   useEffect(() => {
     if (noCount == 25) {
       Swal.fire({
-        title: "My love for you is endless, like the stars in the sky—shining for you every night, even if you don’t always notice. 🌟 I’ll wait patiently, proving every day that you’re my everything. ❤️ Please press ‘Yes’ and let’s make this a forever story. 🥰✨<br/>'True love never gives up; it grows stronger with time.'",
+        title: "My love for you is endless! 🌟 I’ll wait patiently, proving every day that you’re my everything. ❤️ Please press ‘Yes’ now!",
         width: 850,
         padding: "2em",
         color: "#716add",
@@ -311,61 +338,64 @@ export default function Page() {
 
   return (
     <>
-      <div className="fixed top-0 left-0 w-screen h-screen -z-10">
+      <FloatingHeartBackground />
+      <div className="fixed top-0 left-0 w-screen h-screen -z-10 opacity-50">
         <Spline scene="https://prod.spline.design/oSxVDduGPlsuUIvT/scene.splinecode" />
-        {/* <Spline scene="https://prod.spline.design/ZU2qkrU9Eyt1PHBx/scene.splinecode" /> */}
       </div>
 
       {noCount > 16 && noCount < 25 && yesPressed == false && <MouseStealing />}
 
-      <div className="overflow-hidden flex flex-col items-center justify-center pt-4 h-screen -mt-16 selection:bg-rose-600 selection:text-white text-zinc-900">
+      <div className="overflow-hidden flex flex-col items-center justify-center pt-4 h-screen -mt-16 selection:bg-rose-600 selection:text-white text-zinc-900 relative z-10">
         {yesPressed && noCount>3 ? (
-          <>
+          <div className="flex flex-col items-center justify-center animate-pulse">
             <img
               ref={gifRef}
-              className="h-[230px] rounded-lg"
+              className="h-[280px] rounded-2xl shadow-2xl border-4 border-pink-400"
               src={YesGifs[currentGifIndex]}
               alt="Yes Response"
             />
-            <div className="text-4xl md:text-6xl font-bold my-2" style={{ fontFamily: "Charm, serif", fontWeight: "700", fontStyle: "normal" }}>I Love You !!!</div>
-            <div  className="text-4xl md:text-4xl font-bold my-1" style={{ fontFamily: "Beau Rivage, serif", fontWeight: "500", fontStyle: "normal" }}> You’re the love of my life. </div> 
+            <div className="text-5xl md:text-7xl font-bold my-4 text-pink-600 drop-shadow-lg" style={{ fontFamily: "Great Vibes, cursive" }}>I Love You !!!</div>
+            <div  className="text-3xl md:text-5xl font-bold my-2 text-purple-600" style={{ fontFamily: "Beau Rivage, serif", fontWeight: "500", fontStyle: "normal" }}> You’re the love of my life. </div> 
             <WordMareque />
-          </>
+          </div>
         ) : (
           <>
             <img
               src={lovesvg}
-              className="fixed animate-pulse top-10 md:left-15 left-6 md:w-40 w-28"
+              className="fixed animate-pulse top-10 md:left-15 left-6 md:w-40 w-28 drop-shadow-xl"
               alt="Love SVG"
             />
-            <img
-              ref={gifRef}
-              className="h-[230px] rounded-lg"
-              src={Lovegif}
-              alt="Love Animation"
-            />
-            <h1 className="text-4xl md:text-6xl my-4 text-center">
-              Will you be my Valentine?
-            </h1>
-            <div className="flex flex-wrap justify-center gap-2 items-center">
-              <button
-                onMouseEnter={handleMouseEnterYes}
-                onMouseLeave={handleMouseLeave}
-                className={`bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg mr-4`}
-                style={{ fontSize: yesButtonSize }}
-                onClick={handleYesClick}
-              >
-                Yes
-              </button>
-              <button
-                onMouseEnter={handleMouseEnterNo}
-                onMouseLeave={handleMouseLeave}
-                onClick={handleNoClick}
-                className="bg-rose-500 hover:bg-rose-600 rounded-lg text-white font-bold py-2 px-4"
-              >
-                {noCount === 0 ? "No" : getNoButtonText()}
-              </button>
+            <div className="bg-white/30 backdrop-blur-sm p-8 rounded-3xl shadow-xl flex flex-col items-center border border-white/50">
+                <img
+                ref={gifRef}
+                className="h-[250px] rounded-xl shadow-lg mb-6"
+                src={Lovegif}
+                alt="Love Animation"
+                />
+                <h1 className="text-5xl md:text-7xl my-4 text-center text-red-600 drop-shadow-md" style={{fontFamily: 'Great Vibes, cursive'}}>
+                Will you be my Valentine?
+                </h1>
+                <div className="flex flex-wrap justify-center gap-6 items-center mt-4">
+                <button
+                    onMouseEnter={handleMouseEnterYes}
+                    onMouseLeave={handleMouseLeave}
+                    className={`bg-gradient-to-r from-green-400 to-green-600 hover:from-green-500 hover:to-green-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition-all duration-300 hover:scale-110`}
+                    style={{ fontSize: yesButtonSize, minWidth: '120px' }}
+                    onClick={handleYesClick}
+                >
+                    Yes 💖
+                </button>
+                <button
+                    onMouseEnter={handleMouseEnterNo}
+                    onMouseLeave={handleMouseLeave}
+                    onClick={handleNoClick}
+                    className="bg-gradient-to-r from-red-400 to-red-600 hover:from-red-500 hover:to-red-700 rounded-full text-white font-bold py-3 px-8 shadow-lg transform transition-all duration-300 hover:scale-110"
+                >
+                    {noCount === 0 ? "No 😢" : getNoButtonText()}
+                </button>
+                </div>
             </div>
+            
             {floatingGifs.map((gif) => (
               <img
                 key={gif.id}
@@ -378,33 +408,18 @@ export default function Page() {
           </>
         )}
         <button
-          className="fixed bottom-10 right-10 bg-gray-200 p-1 mb-2 rounded-full hover:bg-gray-300"
+          className="fixed bottom-10 right-10 bg-white/50 p-3 mb-2 rounded-full hover:bg-white/80 shadow-lg transition-all"
           onClick={toggleMute}
         >
-          {isMuted ? <BsVolumeMuteFill size={26} /> : <BsVolumeUpFill size={26} />}
+          {isMuted ? <BsVolumeMuteFill size={26} color="#db2777" /> : <BsVolumeUpFill size={26} color="#db2777" />}
         </button>
-        <Footer />
+
       </div>
     </>
   );
 }
 
-const Footer = () => {
-  return (
-    <a
-      className="fixed bottom-2 right-2 backdrop-blur-md opacity-80 hover:opacity-95 border p-1 rounded border-rose-300"
-      href="https://github.com/UjjwalSaini07"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Made with{" "}
-      <span role="img" aria-label="heart">
-        ❤️
-      </span>
-      {" "}by Ujjwal
-    </a>
-  );
-};
+
 
 
 
